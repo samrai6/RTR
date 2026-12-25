@@ -251,10 +251,12 @@ APP_NAME = environ.get('APP_NAME', None) if ON_HEROKU else None
 PORT = int(environ.get("PORT", "8080"))
 BIND_ADDRESS = getenv('WEB_SERVER_BIND_ADDRESS', '0.0.0.0')
 
+# Prefer the public hostname supplied by Render; BIND_ADDRESS is only for listening.
+RENDER_HOSTNAME = environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
 FQDN = (
-    environ.get('FQDN', BIND_ADDRESS)
-    if not ON_HEROKU or environ.get('FQDN')
-    else f"{APP_NAME}.herokuapp.com"
+    environ.get('FQDN', '').strip()
+    or RENDER_HOSTNAME
+    or (f"{APP_NAME}.herokuapp.com" if ON_HEROKU else BIND_ADDRESS)
 )
 FQDN = re.sub(r'^https?://', '', str(FQDN)).rstrip('/')
 NO_PORT = is_enabled(environ.get('NO_PORT'), False)
