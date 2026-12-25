@@ -41,7 +41,7 @@ class script(object):
 ├⍟ Mʏ Nᴀᴍᴇ : <a href=https://t.me/{}>{}</a>
 ├⍟ Bᴏᴛ Oᴡɴᴇʀ : <a href='https://t.me/{}'>Oᴡɴᴇʀ</a>
 ├⍟ Dᴇᴠᴇʟᴏᴘᴇʀ : <a href='https://t.me/{}'>Dᴇᴠ</a>
-├⍟ Aᴅᴍɪɴ Sᴜᴘᴘᴏʀᴛ : <a href='https://t.me/{4}'>@{4}</a>
+├⍟ Aᴅᴍɪɴ Sᴜᴘᴘᴏʀᴛ : <a href='https://t.me/IMRDNuk'>@IMRDNuk</a>
 ├⍟ Lɪʙʀᴀʀʏ : <a href='https://docs.pyrogram.org/'>ᴘʏʀᴏɢʀᴀᴍ</a>
 ├⍟ Lᴀɴɢᴜᴀɢᴇ : <a href='https://www.python.org/download/releases/3.0/'>ᴘʏᴛʜᴏɴ 𝟹</a>
 ├⍟ Dᴀᴛᴀʙᴀsᴇ : <a href='https://www.mongodb.com/'>ᴍᴏɴɢᴏ ᴅʙ</a>
