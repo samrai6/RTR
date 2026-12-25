@@ -206,16 +206,16 @@ TUTORIAL_2 = environ.get("TUTORIAL_2", "https://t.me/problemft")
 TUTORIAL_3 = environ.get("TUTORIAL_3", "https://t.me/problemft")
 
 # Primary Shortener
-SHORTENER_WEBSITE = environ.get("shortxlinks.com", "")
-SHORTENER_API = environ.get("b460d2482ff023d8ce65e20415c7994ea8d68ae0", "")
+SHORTENER_WEBSITE = environ.get("SHORTENER_WEBSITE", "")
+SHORTENER_API = environ.get("SHORTENER_API", "")
 
 # Secondary Shortener
-SHORTENER_WEBSITE2 = environ.get("shortxlinks.com", "")
-SHORTENER_API2 = environ.get("b460d2482ff023d8ce65e20415c7994ea8d68ae0", "")
+SHORTENER_WEBSITE2 = environ.get("SHORTENER_WEBSITE", "")
+SHORTENER_API2 = environ.get("SHORTENER_API", "")
 
 # Tertiary Shortener
-SHORTENER_WEBSITE3 = environ.get("shortxlinks.com", "")
-SHORTENER_API3 = environ.get("b460d2482ff023d8ce65e20415c7994ea8d68ae0", "")
+SHORTENER_WEBSITE3 = environ.get("SHORTENER_WEBSITE", "")
+SHORTENER_API3 = environ.get("SHORTENER_API", "")
 
 # Verification Time Gaps (in seconds)
 TWO_VERIFY_GAP = int(environ.get('TWO_VERIFY_GAP', "1200"))       # 20 minutes
