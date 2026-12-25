@@ -437,6 +437,11 @@ async def get_shortlink(link, grp_id, is_second_shortener=False, is_third_shorte
     else:
         api, site = settings.get('api'), settings.get('shortner')
 
+    # If a later verification stage has no dedicated shortener configured,
+    # reuse the primary shortener so users are not locked out mid-flow.
+    if not api or not site:
+        api, site = settings.get('api'), settings.get('shortner')
+
     if not api or not site:
         raise ValueError(
             "Shortener is not configured. Set SHORTENER_WEBSITE and SHORTENER_API in Render Environment."
