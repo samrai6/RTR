@@ -58,7 +58,7 @@ DELETE_CHANNELS = [int(dch) if id_pattern.search(dch) else dch for dch in enviro
 # Support Group & Request Channel
 support_chat_id = environ.get('SUPPORT_CHAT_ID', '-1005981339942')
 SUPPORT_CHAT_ID = int(support_chat_id) if support_chat_id and id_pattern.search(support_chat_id) else None
-SUPPORT_CHAT = environ.get('SUPPORT_CHAT', 'https://t.me/')
+SUPPORT_CHAT = environ.get('SUPPORT_CHAT', 'https://t.me/IMRDNuk')
 
 reqst_channel = environ.get('REQST_CHANNEL_ID', '-1005801171624')
 REQST_CHANNEL = int(reqst_channel) if reqst_channel and id_pattern.search(reqst_channel) else None
@@ -77,7 +77,7 @@ PREMIUM_USER = [int(user) if id_pattern.search(user) else user for user in envir
 
 # Social & Community Links
 GRP_LNK = environ.get('GRP_LNK', 'https://t.me/problemft')
-OWNER_LNK = environ.get('OWNER_LNK', 'https://t.me/problemft')
+OWNER_LNK = environ.get('OWNER_LNK', 'https://t.me/SKR_ADMIN_01')
 UPDATE_CHNL_LNK = environ.get('UPDATE_CHNL_LNK', 'https://t.me/problemft')
 
 
