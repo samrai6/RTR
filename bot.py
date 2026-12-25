@@ -2,6 +2,7 @@ import plugins.listener  # noqa: F401
 import logging
 import logging.config
 from pyrogram import idle, __version__
+from pyrogram.types import BotCommand, BotCommandScopeDefault, BotCommandScopeChat
 from pyrogram.raw.all import layer
 import time
 from pyrogram.errors import FloodWait
@@ -11,7 +12,7 @@ from pathlib import Path
 from aiohttp import web
 from database.ia_filterdb import Media, Media2
 from database.users_chats_db import db
-from info import MULTIPLE_DB, ON_HEROKU, LOG_STR, LOG_CHANNEL, PORT, TIMEZONE, TZ
+from info import MULTIPLE_DB, ON_HEROKU, LOG_STR, LOG_CHANNEL, PORT, TIMEZONE, TZ, ADMINS
 from utils import temp
 from Script import script
 from plugins import web_server, check_expired_premium, keep_alive
@@ -57,6 +58,38 @@ async def dreamxbotz_start():
     dreamxbotz.loop = asyncio.get_running_loop()
     await dreamxbotz.start()
     bot_info = await dreamxbotz.get_me()
+
+    # Commands shown when users type "/" in the bot's private chat.
+    user_commands = [
+        BotCommand("start", "Start the bot"),
+        BotCommand("premium", "Premium plans"),
+        BotCommand("top_search", "Top searched movies"),
+        BotCommand("trendlist", "Trending movies"),
+    ]
+    admin_commands = user_commands + [
+        BotCommand("logs", "Get bot logs"),
+        BotCommand("save", "Save a file to database"),
+        BotCommand("delete", "Delete a file from database"),
+        BotCommand("deleteall", "Delete all indexed files"),
+        BotCommand("send", "Send a message to users"),
+        BotCommand("restart", "Restart the bot"),
+        BotCommand("pm_search", "Toggle PM search"),
+        BotCommand("movie_update", "Toggle movie update notifications"),
+        BotCommand("trial_reset", "Reset a user's free trial"),
+    ]
+    try:
+        await dreamxbotz.set_bot_commands(user_commands, scope=BotCommandScopeDefault())
+        for admin_id in ADMINS:
+            try:
+                await dreamxbotz.set_bot_commands(
+                    admin_commands,
+                    scope=BotCommandScopeChat(chat_id=int(admin_id))
+                )
+            except Exception as admin_command_error:
+                logger.warning("Could not set admin command menu for %s: %s", admin_id, admin_command_error)
+        logger.info("Telegram command menu configured.")
+    except Exception as command_error:
+        logger.warning("Could not configure Telegram command menu: %s", command_error)
     dreamxbotz.username = bot_info.username
     await initialize_clients()
     plugins_names = get_plugins_names()
