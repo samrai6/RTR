@@ -62,20 +62,13 @@ async def dreamxbotz_start():
     # Commands shown when users type "/" in the bot's private chat.
     user_commands = [
         BotCommand("start", "Start the bot"),
-        BotCommand("premium", "Premium plans"),
-        BotCommand("top_search", "Top searched movies"),
-        BotCommand("trendlist", "Trending movies"),
+        BotCommand("help", "Show help"),
     ]
     admin_commands = user_commands + [
-        BotCommand("logs", "Get bot logs"),
-        BotCommand("save", "Save a file to database"),
-        BotCommand("delete", "Delete a file from database"),
-        BotCommand("deleteall", "Delete all indexed files"),
-        BotCommand("send", "Send a message to users"),
+        BotCommand("stats", "Show bot statistics"),
+        BotCommand("broadcast", "Broadcast a message"),
+        BotCommand("send", "Send a message to a user"),
         BotCommand("restart", "Restart the bot"),
-        BotCommand("pm_search", "Toggle PM search"),
-        BotCommand("movie_update", "Toggle movie update notifications"),
-        BotCommand("trial_reset", "Reset a user's free trial"),
     ]
     try:
         await dreamxbotz.set_bot_commands(user_commands, scope=BotCommandScopeDefault())
