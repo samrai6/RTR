@@ -43,48 +43,78 @@ async def start(client, message):
                 pass
         m = message
         if len(m.command) == 2 and m.command[1].startswith(('notcopy', 'sendall')):
-            _, userid, verify_id, file_id = m.command[1].split("_", 3)
-            user_id = int(userid)
-            grp_id = temp.VERIFICATIONS.get(user_id, 0)
-            settings = await get_settings(grp_id)         
-            verify_id_info = await db.get_verify_id_info(user_id, verify_id)
-            if not verify_id_info or verify_id_info["verified"]:
-                return await message.reply(script.LINK_EXPIRED_TXT)  
+            try:
+                mode, userid, verify_id, file_id = m.command[1].split("_", 3)
+                user_id = int(userid)
+            except (ValueError, TypeError):
+                return await message.reply(script.LINK_EXPIRED_TXT)
 
+            # A verification URL must only be usable by the Telegram account it was issued to.
+            if not message.from_user or message.from_user.id != user_id:
+                return await message.reply(script.LINK_EXPIRED_TXT)
+
+            verify_id_info = await db.get_verify_id_info(user_id, verify_id)
+            if (
+                not verify_id_info
+                or verify_id_info.get("verified")
+                or not verify_id_info.get("group_id")
+                or str(verify_id_info.get("file_id", "")) != str(file_id)
+                or verify_id_info.get("mode") != mode
+            ):
+                return await message.reply(script.LINK_EXPIRED_TXT)
+
+            current_time = datetime.now(tz=TZ)
+            if not await db.consume_verify_id(user_id, verify_id, current_time):
+                return await message.reply(script.LINK_EXPIRED_TXT)
+
+            grp_id = int(verify_id_info["group_id"])
+            settings = await get_settings(grp_id)
             if await db.user_verified(user_id):
                 key = "third_time_verified"
             else:
                 key = "second_time_verified" if await db.is_user_verified(user_id) else "last_verified"
-            current_time = datetime.now(tz=TZ)
-            await db.update_notcopy_user(user_id, {key:current_time})
-            await db.update_verify_id_info(user_id, verify_id, {"verified":True})
-            if key == "third_time_verified": 
-                num = 3 
-            else: 
-                num =  2 if key == "second_time_verified" else 1 
-            if key == "third_time_verified": 
+            await db.update_notcopy_user(user_id, {key: current_time})
+
+            num = 3 if key == "third_time_verified" else (2 if key == "second_time_verified" else 1)
+            if key == "third_time_verified":
                 msg = script.THIRDT_VERIFY_COMPLETE_TEXT
+            elif key == "second_time_verified":
+                msg = script.SECOND_VERIFY_COMPLETE_TEXT
             else:
-                msg = script.SECOND_VERIFY_COMPLETE_TEXT if key == "second_time_verified" else script.VERIFY_COMPLETE_TEXT
-            if message.command[1].startswith('sendall'):
+                msg = script.VERIFY_COMPLETE_TEXT
+
+            if mode == "sendall":
                 verifiedfiles = f"https://telegram.me/{temp.U_NAME}?start=allfiles_{grp_id}_{file_id}"
             else:
                 verifiedfiles = f"https://telegram.me/{temp.U_NAME}?start=file_{grp_id}_{file_id}"
-            await client.send_message(settings['log'], script.VERIFIED_LOG_TEXT.format(m.from_user.mention, user_id, datetime.now(TZ).strftime('%d %B %Y'), num))
+
+            try:
+                await client.send_message(
+                    settings.get('log', LOG_CHANNEL),
+                    script.VERIFIED_LOG_TEXT.format(
+                        message.from_user.mention, user_id,
+                        current_time.strftime('%d %B %Y'), num
+                    )
+                )
+            except Exception as log_error:
+                logger.warning("Verification log delivery failed: %s", log_error)
+
             btn = [[
                 InlineKeyboardButton("✅ ᴄʟɪᴄᴋ ʜᴇʀᴇ ᴛᴏ ɢᴇᴛ ꜰɪʟᴇ ✅", url=verifiedfiles),
             ]]
             reply_markup = InlineKeyboardMarkup(btn)
-            dlt=await m.reply_photo(
-                photo=(VERIFY_IMG),
+            result_msg = await m.reply_photo(
+                photo=VERIFY_IMG,
                 caption=msg.format(message.from_user.mention, get_readable_time(TWO_VERIFY_GAP)),
                 reply_markup=reply_markup,
                 parse_mode=enums.ParseMode.HTML
             )
-
             await asyncio.sleep(300)
-            await dlt.delete()
-            return         
+            try:
+                await result_msg.delete()
+            except Exception:
+                pass
+            return
         if message.chat.type in [enums.ChatType.GROUP, enums.ChatType.SUPERGROUP]:
             buttons = [[
                         InlineKeyboardButton('❤️ ᴀᴅᴅ ᴍᴇ ᴛᴏ ʏᴏᴜʀ ɢʀᴏᴜᴘ ❤️', url=f'http://t.me/{temp.U_NAME}?startgroup=true')
@@ -324,9 +354,9 @@ async def start(client, message):
                     )
                     if not user_verified or is_second_shortener or is_third_shortener:
                         verify_id = ''.join(random.choices(string.ascii_uppercase + string.digits, k=7))
-                        await db.create_verify_id(user_id, verify_id)
-                        temp.VERIFICATIONS[user_id] = grp_id
-                        if message.command[1].startswith('allfiles'):
+                        verify_mode = "sendall" if message.command[1].startswith('allfiles') else "notcopy"
+                        await db.create_verify_id(user_id, verify_id, grp_id, file_id, verify_mode)
+                        if verify_mode == "sendall":
                             verify = await get_shortlink(f"https://telegram.me/{temp.U_NAME}?start=sendall_{user_id}_{verify_id}_{file_id}", grp_id, is_second_shortener, is_third_shortener)
                         else:
                             verify = await get_shortlink(f"https://telegram.me/{temp.U_NAME}?start=notcopy_{user_id}_{verify_id}_{file_id}", grp_id, is_second_shortener, is_third_shortener)
@@ -355,8 +385,15 @@ async def start(client, message):
                         await m.delete()
                         return
             except Exception as e:
-                logger.error("Error In Verification: %s", e)
-                pass
+                logger.exception("Verification flow failed for user %s in group %s", user_id, grp_id)
+                try:
+                    await m.reply_text(
+                        "<b>⚠️ Verification is temporarily unavailable. Please try again later or contact the group admin.</b>",
+                        parse_mode=enums.ParseMode.HTML
+                    )
+                except Exception:
+                    pass
+                return
 
         files_ = await file_details_task
         if data.startswith("allfiles"):
