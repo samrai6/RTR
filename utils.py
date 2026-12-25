@@ -421,21 +421,32 @@ async def get_posterx(query, bulk=False, id=False, file=None):
         'url': details.get('tmdb_url')
     }
     
+def mask_api_key(value):
+    value = str(value or "")
+    if not value:
+        return "Not configured"
+    return f"••••{value[-4:]}" if len(value) >= 4 else "••••"
+
+
 async def get_shortlink(link, grp_id, is_second_shortener=False, is_third_shortener=False):
     settings = await get_settings(grp_id)
-    if is_third_shortener:             
-        api, site = settings['api_three'], settings['shortner_three']
+    if is_third_shortener:
+        api, site = settings.get('api_three'), settings.get('shortner_three')
+    elif is_second_shortener:
+        api, site = settings.get('api_two'), settings.get('shortner_two')
     else:
-        if is_second_shortener:
-            api, site = settings['api_two'], settings['shortner_two']
-        else:
-            api, site = settings['api'], settings['shortner']
+        api, site = settings.get('api'), settings.get('shortner')
+
+    if not api or not site:
+        raise ValueError(
+            "Shortener is not configured. Set SHORTENER_WEBSITE and SHORTENER_API in Render Environment."
+        )
+
     shortzy = Shortzy(api, site)
     try:
-        link = await shortzy.convert(link)
+        return await shortzy.convert(link)
     except Exception:
-        link = await shortzy.get_quick_link(link)
-    return link
+        return await shortzy.get_quick_link(link)
 
 async def get_settings(group_id):
     try:
@@ -495,15 +506,15 @@ def generate_settings_text(settings, title, reset_done=False):
 
 ✅️ <b><u>1sᴛ ᴠᴇʀɪꜰʏ sʜᴏʀᴛɴᴇʀ</u></b>
 <b>ɴᴀᴍᴇ</b> - <code>{settings.get("shortner", "N/A")}</code>
-<b>ᴀᴘɪ</b> - <code>{settings.get("api", "N/A")}</code>
+<b>ᴀᴘɪ</b> - <code>{mask_api_key(settings.get("api"))}</code>
 
 ✅️ <b><u>2ɴᴅ ᴠᴇʀɪꜰʏ sʜᴏʀᴛɴᴇʀ</u></b>
 <b>ɴᴀᴍᴇ</b> - <code>{settings.get("shortner_two", "N/A")}</code>
-<b>ᴀᴘɪ</b> - <code>{settings.get("api_two", "N/A")}</code>
+<b>ᴀᴘɪ</b> - <code>{mask_api_key(settings.get("api_two"))}</code>
 
 ✅️ <b><u>𝟹ʀᴅ ᴠᴇʀɪꜰʏ sʜᴏʀᴛɴᴇʀ</u></b>
 <b>ɴᴀᴍᴇ</b> - <code>{settings.get("shortner_three", "N/A")}</code>
-<b>ᴀᴘɪ</b> - <code>{settings.get("api_three", "N/A")}</code>
+<b>ᴀᴘɪ</b> - <code>{mask_api_key(settings.get("api_three"))}</code>
 
 ⏰ <b>2ɴᴅ ᴠᴇʀɪꜰɪᴄᴀᴛɪᴏɴ ᴛɪᴍᴇ</b> - <code>{settings.get("verify_time", "N/A")}</code>
 ⏰ <b>𝟹ʀᴅ ᴠᴇʀɪꜰɪᴄᴀᴛɪᴏɴ ᴛɪᴍᴇ</b> - <code>{settings.get("third_verify_time", "N/A")}</code>
