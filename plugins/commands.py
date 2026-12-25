@@ -1130,43 +1130,53 @@ async def handle_shortner_command(c, m, shortner_key, api_key, log_prefix, fallb
     grp_id = m.chat.id
     if not await is_check_admin(c, grp_id, m.from_user.id):
         return await m.reply_text(script.NT_ADMIN_ALRT_TXT)
+    if m.chat.type not in [enums.ChatType.GROUP, enums.ChatType.SUPERGROUP]:
+        return await m.reply_text("<b>ᴜꜱᴇ ᴛʜɪꜱ ᴄᴏᴍᴍᴀɴᴅ ɪɴ ɢʀᴏᴜᴘ...</b>")
     if len(m.command) != 3:
         return await m.reply(
             f"<b>ᴜꜱᴇ ᴛʜɪꜱ ᴄᴏᴍᴍᴀɴᴅ ʟɪᴋᴇ -\n\n`/{m.command[0]} your-shortener-domain.com your_api_key_here`</b>"
         )
-    sts = await m.reply("<b>♻️ ᴄʜᴇᴄᴋɪɴɢ...</b>")
-    await asyncio.sleep(1.2)
-    await sts.delete()
-    if m.chat.type not in [enums.ChatType.GROUP, enums.ChatType.SUPERGROUP]:
-        return await m.reply_text("<b>ᴜꜱᴇ ᴛʜɪꜱ ᴄᴏᴍᴍᴀɴᴅ ɪɴ ɢʀᴏᴜᴘ...</b>")
+
+    URL = m.command[1].strip()
+    API = m.command[2].strip()
     custom_flag = 'custom_shortner' if shortner_key == 'shortner' else f'custom_{shortner_key}'
+
+    # Remove the command containing the secret as soon as it has been read.
     try:
-        URL = m.command[1]
-        API = m.command[2]
+        await m.delete()
+    except Exception:
+        pass
+
+    if not URL or not API:
+        return await c.send_message(grp_id, "<b>❌ Shortener domain and API key are required.</b>")
+
+    try:
         await save_group_settings(grp_id, shortner_key, URL)
         await save_group_settings(grp_id, api_key, API)
         await save_group_settings(grp_id, custom_flag, True)
-        await m.reply_text(f"<b><u>✅ sʜᴏʀᴛɴᴇʀ ᴀᴅᴅᴇᴅ</u>\n\nꜱɪᴛᴇ - `{URL}`\nᴀᴘɪ - `{API}`</b>")
+
+        # Never echo or log the API key. Only show a masked suffix for confirmation.
+        masked_api = f"••••{API[-4:]}" if len(API) >= 4 else "••••"
+        await c.send_message(
+            grp_id,
+            f"<b><u>✅ sʜᴏʀᴛɴᴇʀ ᴀᴅᴅᴇᴅ</u>\n\nꜱɪᴛᴇ - `{URL}`\nᴀᴘɪ - `{masked_api}`</b>"
+        )
         user_id = m.from_user.id
         user_info = f"@{m.from_user.username}" if m.from_user.username else f"{m.from_user.mention}"
-        link = (await c.get_chat(m.chat.id)).invite_link
-        grp_link = f"[{m.chat.title}]({link})"
         log_message = (
             f"#{log_prefix}\n\nɴᴀᴍᴇ - {user_info}\n\nɪᴅ - `{user_id}`"
-            f"\n\nꜱɪᴛᴇ - {URL}\n\nᴀᴘɪ - `{API}`"
-            f"\n\nɢʀᴏᴜᴘ - {grp_link}\nɢʀᴏᴜᴘ ɪᴅ - `{grp_id}`"
+            f"\n\nꜱɪᴛᴇ - {URL}\n\nᴀᴘɪ - `{masked_api}`"
+            f"\n\nɢʀᴏᴜᴘ ɪᴅ - `{grp_id}`"
         )
         await c.send_message(LOG_CHANNEL, log_message, link_preview_options=LinkPreviewOptions(is_disabled=True))
     except Exception as e:
+        logger.error("Shortener configuration failed for group %s: %s", grp_id, e)
         await save_group_settings(grp_id, shortner_key, fallback_url)
         await save_group_settings(grp_id, api_key, fallback_api)
         await save_group_settings(grp_id, custom_flag, False)
-        await m.reply_text(
-            f"<b><u>💢 ᴇʀʀᴏʀ ᴏᴄᴄᴜʀᴇᴅ!</u>\n\n"
-            f"ᴅᴇꜰᴀᴜʟᴛ ꜱʜᴏʀᴛɴᴇʀ ᴀᴘᴘʟɪᴇᴅ\n"
-            f"ɪꜰ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ ᴄʜᴀɴɢᴇ ᴛʀʏ ᴀ ᴠᴀʟɪᴅ ꜱɪᴛᴇ ᴀɴᴅ ᴀᴘɪ ᴋᴇʏ.\n\n"
-            f"ʟɪᴋᴇ:\n\n`/{m.command[0]} your-shortener-domain.com your_api_key_here`\n\n"
-            f"💔 ᴇʀʀᴏʀ - <code>{e}</code></b>"
+        await c.send_message(
+            grp_id,
+            "<b>❌ Shortener setup failed. Default shortener settings have been restored. Check the domain/API configuration and try again.</b>"
         )
 
 @Client.on_message(filters.command('set_shortner'))
