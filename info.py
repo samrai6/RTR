@@ -68,7 +68,7 @@ INDEX_REQ_CHANNEL = int(environ.get('INDEX_REQ_CHANNEL', LOG_CHANNEL))
 
 # Force Subscription Channels (Users must join these before using the bot)
 auth_req_channels = environ.get("AUTH_REQ_CHANNELS", "-1005988930844")
-auth_channels = environ.get("AUTH_CHANNELS", "-1005984936233")
+auth_channels = environ.get("AUTH_CHANNELS", "-1005984936233 -1004383967586")
 AUTH_REQ_CHANNELS = [int(ch) for ch in auth_req_channels.split() if ch and id_pattern.match(ch)]
 AUTH_CHANNELS = [int(ch) for ch in auth_channels.split() if ch and id_pattern.match(ch)]
 
