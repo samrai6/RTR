@@ -326,17 +326,34 @@ class Database:
                 return second_time < pastDate
         return False
    
-    async def create_verify_id(self, user_id: int, hash):
-        res = {"user_id": user_id, "hash":hash, "verified":False}
+    async def create_verify_id(self, user_id: int, hash, group_id: int, file_id: str, mode: str, ttl_hours: int = 24):
+        now = datetime.datetime.now(tz=TZ)
+        res = {
+            "user_id": int(user_id),
+            "hash": str(hash),
+            "group_id": int(group_id),
+            "file_id": str(file_id),
+            "mode": str(mode),
+            "created_at": now,
+            "expires_at": now + datetime.timedelta(hours=ttl_hours),
+            "verified": False
+        }
         return await self.verify_id.insert_one(res)
 
     async def get_verify_id_info(self, user_id: int, hash):
-        return await self.verify_id.find_one({"user_id": user_id, "hash": hash})
+        return await self.verify_id.find_one({"user_id": int(user_id), "hash": str(hash)})
 
-    async def update_verify_id_info(self, user_id, hash, value: dict):
-        myquery = {"user_id": user_id, "hash": hash}
-        newvalues = { "$set": value }
-        return await self.verify_id.update_one(myquery, newvalues)
+    async def consume_verify_id(self, user_id: int, hash, now):
+        result = await self.verify_id.update_one(
+            {
+                "user_id": int(user_id),
+                "hash": str(hash),
+                "verified": False,
+                "expires_at": {"$gt": now}
+            },
+            {"$set": {"verified": True, "verified_at": now}}
+        )
+        return result.modified_count == 1
         
     async def has_premium_access(self, user_id):
         now_ts = datetime.datetime.now().timestamp()
