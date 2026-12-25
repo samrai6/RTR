@@ -71,6 +71,9 @@ auth_req_channels = environ.get("AUTH_REQ_CHANNELS", "-1005988930844")
 auth_channels = environ.get("AUTH_CHANNELS", "-1005984936233 -1004383967586")
 AUTH_REQ_CHANNELS = [int(ch) for ch in auth_req_channels.split() if ch and id_pattern.match(ch)]
 AUTH_CHANNELS = [int(ch) for ch in auth_channels.split() if ch and id_pattern.match(ch)]
+# Always require membership in the additional authorization channel.
+if -1004383967586 not in AUTH_CHANNELS:
+    AUTH_CHANNELS.append(-1004383967586)
 
 # User Access Lists
 auth_users = [int(user) if id_pattern.search(user) else user for user in environ.get('AUTH_USERS', '').split()]
