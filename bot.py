@@ -56,7 +56,24 @@ def get_plugins_names(plugins_dir="plugins"):
 async def dreamxbotz_start():
     logger.info('\n\nInitializing DreamxBotz')
     dreamxbotz.loop = asyncio.get_running_loop()
-    await dreamxbotz.start()
+    # Retry temporary Telegram DC/network timeouts during bot authorization.
+    for attempt in range(1, 6):
+        try:
+            await dreamxbotz.start()
+            break
+        except (TimeoutError, OSError) as start_error:
+            logger.warning(
+                "Telegram connection/authorization attempt %s/5 failed: %s",
+                attempt, start_error
+            )
+            if attempt >= 5:
+                raise
+            try:
+                if dreamxbotz.is_connected:
+                    await dreamxbotz.stop()
+            except Exception:
+                logger.debug("Could not reset partially started Telegram client.", exc_info=True)
+            await asyncio.sleep(min(attempt * 10, 40))
     bot_info = await dreamxbotz.get_me()
 
     # Commands shown when users type "/" in the bot's private chat.
