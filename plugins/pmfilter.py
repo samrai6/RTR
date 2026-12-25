@@ -1262,7 +1262,7 @@ async def cb_handler(client: Client, query: CallbackQuery):
         ]]
         reply_markup = InlineKeyboardMarkup(buttons)
         await query.message.edit_text(
-            text=script.ABOUT_TXT.format(temp.U_NAME, temp.B_NAME, script.BOT_OWNER.lstrip("@"), script.DEVELOPER.lstrip("@"), script.BOT_OWNER.lstrip("@")),
+            text=script.ABOUT_TXT.format(temp.U_NAME, temp.B_NAME, script.BOT_OWNER.lstrip("@"), script.DEVELOPER.lstrip("@")),
             reply_markup=reply_markup,
             link_preview_options=LinkPreviewOptions(is_disabled=True),
             parse_mode=enums.ParseMode.HTML
