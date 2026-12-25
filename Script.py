@@ -1,4 +1,7 @@
 class script(object):
+    # Profile usernames are input values; public About output shows role labels.
+    BOT_OWNER = "@IMRDNuk"
+    DEVELOPER = "@SKR_ADMIN_01"
     START_TXT = """<b><u>🚩 ᴊᴀɪ ꜱʜʀɪ ʀᴀᴍ 🚩</u></b>
 
 <b>ʜᴇʏ {}, {}</b>
@@ -36,9 +39,9 @@ class script(object):
 
     ABOUT_TXT = """<b>╭────[ ᴍʏ ᴅᴇᴛᴀɪʟs ]────⍟
 ├⍟ Mʏ Nᴀᴍᴇ : <a href=https://t.me/{}>{}</a>
-├⍟ Bᴏᴛ Oᴡɴᴇʀ : <a href='https://t.me/IMRDNuk'>@IMRDNuk</a>
-├⍟ Dᴇᴠᴇʟᴏᴘᴇʀ : <a href={}>@SKR_ADMIN_01</a>
-├⍟ Aᴅᴍɪɴ Sᴜᴘᴘᴏʀᴛ : <a href='https://t.me/IMRDNuk'>@IMRDNuk</a>
+├⍟ Bᴏᴛ Oᴡɴᴇʀ : <a href='https://t.me/{}'>Oᴡɴᴇʀ</a>
+├⍟ Dᴇᴠᴇʟᴏᴘᴇʀ : <a href='https://t.me/{}'>Dᴇᴠ</a>
+├⍟ Aᴅᴍɪɴ Sᴜᴘᴘᴏʀᴛ : <a href='https://t.me/{3}'>@{3}</a>
 ├⍟ Lɪʙʀᴀʀʏ : <a href='https://docs.pyrogram.org/'>ᴘʏʀᴏɢʀᴀᴍ</a>
 ├⍟ Lᴀɴɢᴜᴀɢᴇ : <a href='https://www.python.org/download/releases/3.0/'>ᴘʏᴛʜᴏɴ 𝟹</a>
 ├⍟ Dᴀᴛᴀʙᴀsᴇ : <a href='https://www.mongodb.com/'>ᴍᴏɴɢᴏ ᴅʙ</a>
