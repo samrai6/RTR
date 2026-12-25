@@ -69,6 +69,7 @@ async def dreamxbotz_start():
         BotCommand("broadcast", "Broadcast a message"),
         BotCommand("send", "Send a message to a user"),
         BotCommand("restart", "Restart the bot"),
+        BotCommand("deletefiles", "Delete matching indexed files"),
     ]
     try:
         await dreamxbotz.set_bot_commands(user_commands, scope=BotCommandScopeDefault())
